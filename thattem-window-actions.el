@@ -74,9 +74,9 @@
 ;;; Define helper functions.
 
 (defun thattem--mode-list-for-buffer-match (mode-list)
-  "A helper function to build cons-cell for \\='buffer-match-p\\='.
+  "A helper function to build cons-cell for `buffer-match-p'.
 Which matches the buffer with the major mode derived from one of the
-MODE-LIST.  You should \\='cons\\=' a symbol \"or\" to the left of
+MODE-LIST.  You should `cons' a symbol \"or\" to the left of
 the return value when used."
   (if mode-list
       (cons (cons 'derived-mode (car mode-list))
@@ -118,12 +118,12 @@ the return value when used."
       (,(cons 'or (thattem--mode-list-for-buffer-match
                    thattem-help-modes))
        . ,help-action)))
-  "New value for \\='display-buffer-alist\\='.")
+  "New value for `display-buffer-alist'.")
 
 ;;; Switch buffer functions
 
 (defun thattem--build-member (equal-func)
-  "Return a function which behave like \\='member\\='.
+  "Return a function which behave like `member'.
 But use EQUAL-FUNC to judge equality.
 Like (funcall EQUAL-FUNC elt (car list))."
   (let ((recursion
@@ -145,7 +145,7 @@ And return the first sub-list that contain ITEM.
 The LIST should be a list of lists.
 If no sub-list contains ITEM, return nil.
 Use MEMBER-FUNC to judge if ITEM is in a sub-list.
-If MEMBER-FUN is omitted or nil, use \\='member\\=' as default."
+If MEMBER-FUN is omitted or nil, use `member' as default."
   (cond ((not list)
          nil)
         ((if member-func
@@ -157,7 +157,7 @@ If MEMBER-FUN is omitted or nil, use \\='member\\=' as default."
 
 (defun thattem-previous-buffer ()
   "In selected window switch to the nearest previous buffer.
-with same major mode type (see \\='thattem-special-mode-list\\=')."
+with same major mode type (see `thattem-special-mode-list')."
   (interactive)
   (cond
    ((window-minibuffer-p)
@@ -185,7 +185,7 @@ with same major mode type (see \\='thattem-special-mode-list\\=')."
 
 (defun thattem-next-buffer ()
   "In selected window switch to the nearest next buffer.
-with same major mode type (see \\='thattem-special-mode-list\\=')."
+with same major mode type (see `thattem-special-mode-list')."
   (interactive)
   (cond
    ((window-minibuffer-p)
@@ -215,7 +215,7 @@ with same major mode type (see \\='thattem-special-mode-list\\=')."
 
 (defun thattem-select-help-window ()
   "Select the first window with major mode in \
-\\='thattem-help-modes\\='."
+`thattem-help-modes'."
   (interactive)
   (let* ((predicate (lambda (window)
                       (with-selected-window window
@@ -227,7 +227,7 @@ with same major mode type (see \\='thattem-special-mode-list\\=')."
 
 (defun thattem-select-shell-window ()
   "Select the first window with major mode in \
-\\='thattem-shell-like-modes\\='."
+`thattem-shell-like-modes'."
   (interactive)
   (let* ((predicate (lambda (window)
                       (with-selected-window window
@@ -255,7 +255,7 @@ Or if there is another window shows Help Buffer, select that window.
 Otherwise show a Help Buffer in a new window.
 
 Help Buffer means buffer with major mode in \
-\\='thattem-help-modes\\='."
+`thattem-help-modes'."
   (interactive)
   (cond-let ((derived-mode-p thattem-help-modes)
              (thattem-next-buffer))
@@ -272,7 +272,7 @@ Or if there is another window shows Shell Buffer, select that window.
 Otherwise show a Shell Buffer in a new window.
 
 Shell Buffer means buffer with major mode in \
-\\='thattem-shell-like-modes\\='."
+`thattem-shell-like-modes'."
   (interactive)
   (cond-let ((derived-mode-p thattem-shell-like-modes)
              (thattem-next-buffer))
@@ -353,7 +353,7 @@ Shell Buffer means buffer with major mode in \
 
 (defun thattem-shell-mode-hook-function ()
   "A function called by the hook of shell-like mode.
-like \\='term-mode\\=', \\='shell-mode\\=' and \\='eshell-mode\\='."
+like `term-mode\\=', \\='shell-mode\\=' and \\='eshell-mode'."
   ;; Set header line and mode line
   (setq header-line-format
         thattem-shell-header-line-format)
@@ -376,7 +376,7 @@ like \\='term-mode\\=', \\='shell-mode\\=' and \\='eshell-mode\\='."
   (display-line-numbers-mode 0))
 
 (defun thattem-mode-line--advice-around--display-line-numbers (func)
-  "Advice to \\='display-line-numbers--turn-on\\=' FUNC.
+  "Advice to `display-line-numbers--turn-on' FUNC.
 Make it not turn on display line numbers on help modes."
   (unless (provided-mode-derived-p major-mode thattem-help-modes)
     (funcall func)))
