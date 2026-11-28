@@ -418,9 +418,10 @@ Make it not turn on display line numbers on help modes."
     ;; Run special mode hooks for already exists buffers
     (dolist (buffer (buffer-list))
       (with-current-buffer buffer
-        (run-hooks
-         (intern (concat (symbol-name major-mode) "-hook")))))))
-
+        (cond ((derived-mode-p thattem-shell-like-modes)
+               (thattem-shell-mode-hook-function))
+              ((derived-mode-p thattem-help-modes)
+               (thattem-help-mode-hook-function)))))))
 
 
 (provide 'thattem-window-actions)
