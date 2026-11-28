@@ -165,23 +165,31 @@ with same major mode type (see `thattem-special-mode-list')."
    ((eq (window-dedicated-p) t)
     (user-error "Window is strongly dedicated to its buffer"))
    (t
-    (let ((continue t)
-          (mode-type
-           (thattem--get-type
-            major-mode thattem-special-mode-list
-            #'provided-mode-derived-p)))
-      (while continue
-        (let ((new-buffer (switch-to-prev-buffer)))
-          (when (not new-buffer)
-            (user-error "No previous buffer"))
-          (when (or (provided-mode-derived-p
-                     major-mode mode-type)
-                    (and (not mode-type)
-                         (not (thattem--get-type
-                               major-mode
-                               thattem-special-mode-list
-                               #'provided-mode-derived-p))))
-            (setq continue nil))))))))
+    (let* ((type-func (lambda (mode)
+                        (thattem--get-type
+                         mode thattem-special-mode-list
+                         #'provided-mode-derived-p)))
+           (mode-type (funcall type-func major-mode))
+           (buffers (sort (buffer-list)))
+           (buffers (seq-filter
+                     (lambda (buffer) (not (minibufferp buffer)))
+                     buffers))
+           (buffers (seq-filter
+                     (if mode-type
+                         (lambda (buffer)
+                           (with-current-buffer buffer
+                             (derived-mode-p mode-type)))
+                       (lambda (buffer)
+                         (not (funcall type-func
+                                       (buffer-local-value
+                                        'major-mode buffer)))))
+                     buffers))
+           (buffers (reverse buffers))
+           (lasts (cdr (member (current-buffer) buffers))))
+      (if lasts
+          (switch-to-buffer (car lasts))
+        (message "Loop back to the last")
+        (switch-to-buffer (car buffers)))))))
 
 (defun thattem-next-buffer ()
   "In selected window switch to the nearest next buffer.
@@ -193,23 +201,30 @@ with same major mode type (see `thattem-special-mode-list')."
    ((eq (window-dedicated-p) t)
     (user-error "Window is strongly dedicated to its buffer"))
    (t
-    (let* ((continue t)
-           (mode-type
-            (thattem--get-type
-             major-mode thattem-special-mode-list
-             #'provided-mode-derived-p)))
-      (while continue
-        (let ((new-buffer (switch-to-next-buffer)))
-          (when (not new-buffer)
-            (user-error "No next buffer"))
-          (when (or (provided-mode-derived-p
-                     major-mode mode-type)
-                    (and (not mode-type)
-                         (not (thattem--get-type
-                               major-mode
-                               thattem-special-mode-list
-                               #'provided-mode-derived-p))))
-            (setq continue nil))))))))
+    (let* ((type-func (lambda (mode)
+                        (thattem--get-type
+                         mode thattem-special-mode-list
+                         #'provided-mode-derived-p)))
+           (mode-type (funcall type-func major-mode))
+           (buffers (sort (buffer-list)))
+           (buffers (seq-filter
+                     (lambda (buffer) (not (minibufferp buffer)))
+                     buffers))
+           (buffers (seq-filter
+                     (if mode-type
+                         (lambda (buffer)
+                           (with-current-buffer buffer
+                             (derived-mode-p mode-type)))
+                       (lambda (buffer)
+                         (not (funcall type-func
+                                       (buffer-local-value
+                                        'major-mode buffer)))))
+                     buffers))
+           (lasts (cdr (member (current-buffer) buffers))))
+      (if lasts
+          (switch-to-buffer (car lasts))
+        (message "Loop back to the first")
+        (switch-to-buffer (car buffers)))))))
 
 ;;; Select window functions
 
