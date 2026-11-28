@@ -367,6 +367,16 @@ Make it not turn on display line numbers on help modes."
   (unless (provided-mode-derived-p major-mode thattem-help-modes)
     (funcall func)))
 
+;;; Define backup variable
+
+(defvar thattem-window-actions--backup-flag
+  nil
+  "Non-nil means the original window actions settings are backed up.")
+
+(defvar thattem-window-actions--display-buffer-alist-backup
+  nil
+  "Backup the original display buffer alist.")
+
 ;;; Define keymap
 
 (defvar thattem-window-actions-mode-map
@@ -385,31 +395,45 @@ Make it not turn on display line numbers on help modes."
   :global t
 
   (when thattem-window-actions-mode
+    ;; Add hooks
     (dolist (mode thattem-shell-like-modes)
       (thattem-add-mode-hook mode
                              #'thattem-shell-mode-hook-function))
     (dolist (mode thattem-help-modes)
       (thattem-add-mode-hook mode
                              #'thattem-help-mode-hook-function))
+    ;; Add advice
     (advice-add
      'display-line-numbers--turn-on :around
-     #'thattem-mode-line--advice-around--display-line-numbers))
+     #'thattem-mode-line--advice-around--display-line-numbers)
+    ;; Set variable
+    (unless thattem-window-actions--backup-flag
+      (setq thattem-window-actions--display-buffer-alist-backup
+            display-buffer-alist)
+      (setopt display-buffer-alist thattem-display-buffer-alist-default))
+    ;; Set backup flag
+    (setq thattem-window-actions--backup-flag t))
 
   (unless thattem-window-actions-mode
+    ;; Remove hooks
     (dolist (mode thattem-shell-like-modes)
       (thattem-remove-mode-hook mode
                                 #'thattem-shell-mode-hook-function))
     (dolist (mode thattem-help-modes)
       (thattem-remove-mode-hook mode
                                 #'thattem-help-mode-hook-function))
+    ;; Remove advice
     (advice-remove
      'display-line-numbers--turn-on
-     #'thattem-mode-line--advice-around--display-line-numbers))
+     #'thattem-mode-line--advice-around--display-line-numbers)
+    ;; Restore variable
+    (when thattem-window-actions--backup-flag
+      (setopt display-buffer-alist
+              thattem-window-actions--display-buffer-alist-backup))
+    ;; Set backup flag
+    (setq thattem-window-actions--backup-flag nil))
 
   (when thattem-window-actions-mode
-    (thattem-mode-line-mode)
-    ;; Set window actions (display buffer actions)
-    (setq display-buffer-alist thattem-display-buffer-alist-default)
     ;; Run special mode hooks for already exists buffers
     (dolist (buffer (buffer-list))
       (with-current-buffer buffer
