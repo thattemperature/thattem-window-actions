@@ -289,20 +289,6 @@ Shell Buffer means buffer with major mode in \
 
 (thattem-mode-line-define-wrapper-function thattem-next-buffer)
 
-(defun thattem-window-actions-set-keymap ()
-  "Modify keymaps in mode line items."
-  (define-key thattem-mode-line-buffer-name-keymap
-              [mode-line wheel-up]
-              #'thattem-mode-line-previous-buffer)
-  (define-key thattem-mode-line-buffer-name-keymap
-              [mode-line wheel-down]
-              #'thattem-mode-line-next-buffer)
-  (define-key thattem-mode-line-buffer-name-keymap
-              [header-line wheel-up]
-              #'thattem-mode-line-previous-buffer)
-  (define-key thattem-mode-line-buffer-name-keymap
-              [header-line wheel-down]
-              #'thattem-mode-line-next-buffer))
 
 (defcustom thattem-shell-header-line-format
   '("%e"
@@ -381,6 +367,17 @@ Make it not turn on display line numbers on help modes."
   (unless (provided-mode-derived-p major-mode thattem-help-modes)
     (funcall func)))
 
+;;; Define keymap
+
+(defvar thattem-window-actions-mode-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map [remap mode-line-previous-buffer]
+                #'thattem-mode-line-previous-buffer)
+    (define-key map [remap mode-line-next-buffer]
+                #'thattem-mode-line-next-buffer)
+    map)
+  "Keymap for `thattem-window-actions-mode'.")
+
 ;;; Define minor mode
 
 (define-minor-mode thattem-window-actions-mode
@@ -411,8 +408,6 @@ Make it not turn on display line numbers on help modes."
 
   (when thattem-window-actions-mode
     (thattem-mode-line-mode)
-    ;; Set keymap
-    (thattem-window-actions-set-keymap)
     ;; Set window actions (display buffer actions)
     (setq display-buffer-alist thattem-display-buffer-alist-default)
     ;; Run special mode hooks for already exists buffers
